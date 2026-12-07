@@ -6,7 +6,12 @@
   <meta name="theme-color" content="#072376">
   <title>AI Beyond Work · ICLF 2026</title>
   <link rel="icon" href="data:,">
-  <style>
+  
+  
+  
+  
+  
+<style>
 :root {
   color-scheme: light;
   --navy: #072376;
@@ -325,8 +330,61 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
 .answer-options button:disabled { opacity: 1; }
 .answer-options button:disabled:not([aria-pressed="true"]) { opacity: .55; }
 
+/* Camera, image planes and shared overlays have separate transform ownership. */
+.deck-shell { perspective: 1200px; }
+.brand-row { z-index: 10; }
+.slides { perspective: 1200px; transform-style: preserve-3d; }
+.slide { position: relative; z-index: 2; transform-origin: 50% 50%; backface-visibility: hidden; }
+.motion-word { display: inline-block; transform-origin: 50% 100%; }
+.rule { transform-origin: left center; }
+.motion-world { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.motion-backdrop { position: absolute; inset: -24px; background: radial-gradient(ellipse at 80% 60%, rgb(65 173 238 / 5%), transparent 65%); transform: translate3d(var(--depth-bg-x, 0px), var(--depth-bg-y, 0px), 0); }
+.motion-ambient { position: absolute; inset: -24px; background: radial-gradient(ellipse at 20% 35%, rgb(250 182 73 / 4%), transparent 55%); transform: translate3d(var(--depth-ambient-x, 0px), var(--depth-ambient-y, 0px), 0); }
+.deck-shell.is-cover .motion-backdrop { background: radial-gradient(ellipse at 78% 60%, rgb(65 173 238 / 16%), transparent 65%); }
+.deck-shell.is-cover .motion-ambient { background: radial-gradient(ellipse at 20% 35%, rgb(46 194 162 / 7%), transparent 55%); }
+.motion-overlay { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.motion-old-ground { position: absolute; inset: 0; }
+.scene-snapshot { position: absolute; inset: 0; z-index: 1; height: 100%; display: flex; align-items: center; pointer-events: none; transform-origin: 50% 50%; }
+.scene-snapshot.snapshot-dark { color: var(--ivory); }
+.scene-snapshot.snapshot-dark h1, .scene-snapshot.snapshot-dark h2 { color: var(--ivory); }
+.scene-snapshot.snapshot-dark .kicker { color: var(--gold); }
+.scene-snapshot.snapshot-dark .small, .scene-snapshot.snapshot-dark .meta, .scene-snapshot.snapshot-dark .subtitle, .scene-snapshot.snapshot-dark figcaption { color: #d3def5; }
+.scene-snapshot:not(.snapshot-dark) { color: var(--ink); }
+.scene-snapshot:not(.snapshot-dark) h1, .scene-snapshot:not(.snapshot-dark) h2 { color: var(--navy); }
+.scene-snapshot:not(.snapshot-dark) .kicker, .scene-snapshot:not(.snapshot-dark) .small, .scene-snapshot:not(.snapshot-dark) .meta, .scene-snapshot:not(.snapshot-dark) .subtitle, .scene-snapshot:not(.snapshot-dark) figcaption { color: var(--muted); }
+.scene-snapshot .slide-content { animation: none !important; }
+.visual-open { perspective: 850px; overflow: visible; }
+.visual-depth { display: block; transform-style: preserve-3d; }
+.slide-visual img { border-radius: var(--frame-radius, 12px); }
+.slide-visual.is-illustration .visual-depth { transform: translate3d(var(--depth-frame-x, 0px), var(--depth-frame-y, 0px), 0) rotateX(var(--depth-rotate-x, 0deg)) rotateY(var(--depth-rotate-y, 0deg)); }
+.slide-visual.is-illustration img { transform: translate3d(var(--depth-front-x, 0px), var(--depth-front-y, 0px), 16px); transition: none; }
+.slide-visual.is-illustration figcaption { transform: translate3d(var(--depth-floating-x, 0px), var(--depth-floating-y, 0px), 0); }
+.slide-visual.is-screenshot .visual-depth, .slide-visual.is-screenshot img { transform: none; }
+.motion-running .slide-content:not([data-overflow]) { overflow: visible; }
+.motion-shared { position: absolute; overflow: hidden; transform-origin: 0 0; }
+.motion-shared > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.tools-group { flex-wrap: wrap; justify-content: center; }
+@media (max-width: 700px), (max-height: 480px) {
+  :root { --controls-height: 176px; }
+  .tools-group { max-width: 360px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visual-depth, .slide-visual.is-illustration img, .slide-visual.is-illustration figcaption, .motion-backdrop, .motion-ambient { transform: none !important; }
+  .scene-snapshot, .motion-shared { display: none !important; }
+}
+@media print {
+  .motion-world, .motion-overlay, .scene-snapshot { display: none !important; }
+  .slide, .slide-copy, .slide-visual, .visual-depth, .slide-visual img, .slide-visual figcaption, .motion-word { transform: none !important; opacity: 1 !important; clip-path: none !important; filter: none !important; visibility: visible !important; }
+  .motion-running .slide-content { overflow: visible; }
+}
+.scene-snapshot:not(.snapshot-dark) .slide-content { color: var(--ink); }
+.scene-snapshot.snapshot-dark .slide-content { color: var(--ivory); }
+.motion-keyword { position: absolute; display: block; white-space: pre; line-height: 1.08; transform-origin: 0 0; }
+.motion-running .slide, .motion-running .scene-snapshot, .motion-shared, .motion-keyword { will-change: transform, opacity; }
+.parallax-running .slide.active .is-illustration .visual-depth, .parallax-running .slide.active .is-illustration img, .parallax-running .motion-backdrop, .parallax-running .motion-ambient { will-change: transform; }
+
+
 </style>
-  
 </head>
 <body>
   <main id="presentation" aria-label="Presentasi ICLF">
@@ -432,6 +490,7 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
       <div class="tools-group">
         <button id="overview" type="button" aria-haspopup="dialog" title="Daftar slide (O)">Daftar slide</button>
         <button id="fullscreen" type="button" aria-pressed="false" title="Layar penuh (F)">Layar penuh</button>
+        <button id="transition-mode" type="button" aria-pressed="false" title="Beralih ke perpindahan slide tanpa animasi">Transisi: sinematik</button>
         <button id="motion" type="button" aria-pressed="false">Parallax: nonaktif</button>
       </div>
     </nav>
@@ -447,6 +506,1146 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
 <dialog id="visual-dialog" aria-labelledby="visual-title"><header><h2 id="visual-title">Gambar slide</h2><button id="close-visual" type="button" aria-label="Tutup gambar">✕</button></header><figure id="visual-detail"></figure></dialog>
 <dialog id="prompt-dialog" aria-labelledby="prompt-title"><header><h2 id="prompt-title">Prompt lengkap</h2><button id="close-prompt" type="button" aria-label="Tutup prompt">✕</button></header><blockquote class="prompt" id="full-prompt" data-scrollable tabindex="0" role="region" aria-label="Teks prompt lengkap, dapat digulir"></blockquote><button class="copy-prompt" type="button">Salin prompt</button></dialog>
 <script>
+// Narrative order is authored, never randomized. Durations are milliseconds.
+window.ICLF_MOTION_STORYBOARD = Object.freeze([
+  {
+    "slide": 1,
+    "role": "opening",
+    "title": "AI Beyond Work",
+    "transition": "depth-zoom",
+    "duration": 1100,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Image recedes while the outcome list broadens the context.",
+    "focus": "family",
+    "shared": "family",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.08,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Title lands before the family image; invitation into home life."
+  },
+  {
+    "slide": 2,
+    "sharedWord": "AI",
+    "role": "outcome",
+    "title": "AI untuk kehidupan sehari-hari",
+    "transition": "reverse-zoom",
+    "duration": 800,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Copy leaves ahead of the workshop image.",
+    "focus": "workshop",
+    "shared": "workshop",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Outcomes appear in order after the heading; image settles on the left."
+  },
+  {
+    "slide": 3,
+    "role": "preparation",
+    "title": "Siapkan perangkat dan bahan",
+    "transition": "parallax-slide",
+    "duration": 740,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Device plane leaves faster than the copy.",
+    "focus": "preparation",
+    "shared": "preparation",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Device image leads; checklist follows in a readable stagger."
+  },
+  {
+    "slide": 4,
+    "role": "explanation",
+    "title": "Prompt yang jelas membantu AI",
+    "transition": "typography",
+    "duration": 780,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Headline resolves before the first session opens.",
+    "focus": "photo-prompt",
+    "shared": "photo-prompt",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Prompt headline unpacks by words; Tujuan, Konteks, Hasil follow."
+  },
+  {
+    "slide": 5,
+    "role": "section",
+    "title": "Create, Play & Connect",
+    "transition": "mask-reveal",
+    "duration": 1050,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Hold the image until the next practical example arrives.",
+    "focus": "game",
+    "shared": "game",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.08,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "A directional mask opens the navy session; agenda follows."
+  },
+  {
+    "slide": 6,
+    "role": "explanation",
+    "title": "Mulai dari satu kebutuhan",
+    "transition": "depth-zoom",
+    "duration": 760,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Family scene hands off to a specific photograph.",
+    "focus": "family",
+    "shared": "family",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Camera moves closer to one everyday need; text remains calm."
+  },
+  {
+    "slide": 7,
+    "role": "photo",
+    "title": "Foto lama, kenangan yang terjaga",
+    "transition": "cinematic-wipe",
+    "duration": 820,
+    "entrance": [
+      "visual",
+      "title",
+      "body"
+    ],
+    "exit": "Keep the photograph alive for the prompt detail.",
+    "focus": "photo",
+    "shared": "photo",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Photograph enters first on the left; three checks follow."
+  },
+  {
+    "slide": 8,
+    "role": "prompt",
+    "title": "Restorasi tanpa mengubah identitas",
+    "transition": "shared-element",
+    "duration": 900,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Prompt actions settle before changing to the story world.",
+    "focus": "photo",
+    "shared": "photo",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "The same photograph travels from left to right without disappearing."
+  },
+  {
+    "slide": 9,
+    "role": "story",
+    "title": "Cerita keluarga dalam slide",
+    "transition": "split-reveal",
+    "duration": 900,
+    "entrance": [
+      "visual",
+      "title",
+      "body"
+    ],
+    "exit": "Carry the story picture into its interactive prompt.",
+    "focus": "story",
+    "shared": "story",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Story image and copy open from different directions."
+  },
+  {
+    "slide": 10,
+    "role": "prompt",
+    "title": "Dongeng tentang berbagi",
+    "transition": "morph",
+    "duration": 920,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Story composition releases into play.",
+    "focus": "story",
+    "shared": "story",
+    "frameRadius": 32,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Story frame changes position and corner shape while the source image persists."
+  },
+  {
+    "slide": 11,
+    "role": "game",
+    "title": "Game kecil untuk belajar bersama",
+    "transition": "perspective-shift",
+    "duration": 820,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Match the screen composition to the live game area.",
+    "focus": "quiz",
+    "shared": "quiz",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "A small perspective change introduces the playable format."
+  },
+  {
+    "slide": 12,
+    "role": "demo",
+    "title": "Coba game tebak hewan",
+    "transition": "match-cut",
+    "duration": 820,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Stop camera movement before the answer controls are used.",
+    "focus": "game",
+    "shared": "game",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Matched media framing connects the game screenshot with family play."
+  },
+  {
+    "slide": 13,
+    "role": "reflection",
+    "title": "Bagikan hasil dan pengalaman",
+    "transition": "blur-focus",
+    "duration": 760,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Leave a quiet beat before the second session.",
+    "focus": "workshop",
+    "shared": "workshop",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Focus transfers from the previous demonstration to the group discussion."
+  },
+  {
+    "slide": 14,
+    "role": "section",
+    "title": "Talk, Learn & Automate",
+    "transition": "cinematic-wipe",
+    "duration": 1100,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Voice image stays as the first practice instruction arrives.",
+    "focus": "voice",
+    "shared": "voice",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.08,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Navy scene opens with a bold directional wipe; agenda is staggered."
+  },
+  {
+    "slide": 15,
+    "role": "explanation",
+    "title": "Berbicara dengan tujuan yang jelas",
+    "transition": "parallax-slide",
+    "duration": 760,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Keep the voice image for the language exercise.",
+    "focus": "voice",
+    "shared": "voice",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Voice image lags slightly behind stable copy."
+  },
+  {
+    "slide": 16,
+    "role": "practice",
+    "title": "Latihan bahasa, satu giliran sekali",
+    "transition": "shared-element",
+    "duration": 900,
+    "entrance": [
+      "visual",
+      "title",
+      "body"
+    ],
+    "exit": "The image carries the conversation into its exact prompt.",
+    "focus": "voice",
+    "shared": "voice",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Same speaker image moves to the other side as instructions enter."
+  },
+  {
+    "slide": 17,
+    "role": "prompt",
+    "title": "Partner percakapan yang sabar",
+    "transition": "morph",
+    "duration": 880,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Pull back to a different everyday task.",
+    "focus": "voice",
+    "shared": "voice",
+    "frameRadius": 32,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Speaker frame reshapes and moves; prompt actions arrive last."
+  },
+  {
+    "slide": 18,
+    "role": "explanation",
+    "title": "Dari ucapan menjadi catatan",
+    "transition": "perspective-shift",
+    "duration": 820,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Separate spoken input from the structured output.",
+    "focus": "finance",
+    "shared": "finance",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "A restrained camera turn introduces financial recording."
+  },
+  {
+    "slide": 19,
+    "role": "data",
+    "pointer": false,
+    "title": "Periksa hasil pencatatan",
+    "transition": "split-reveal",
+    "duration": 900,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "The financial image persists into the wider workflow.",
+    "focus": "finance",
+    "shared": "finance",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 0
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Statement and financial image reveal separately; table animates only when requested."
+  },
+  {
+    "slide": 20,
+    "role": "process",
+    "title": "Pahami alurnya sebelum otomatis",
+    "transition": "reverse-zoom",
+    "duration": 840,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Transition to the manual alternative without suggesting automation is running.",
+    "focus": "finance",
+    "shared": "finance",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Pull back to the complete workflow; steps appear in sequence."
+  },
+  {
+    "slide": 21,
+    "role": "alternative",
+    "title": "Tetap bisa praktik secara manual",
+    "transition": "mask-reveal",
+    "duration": 760,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Table evidence leaves before the showcase.",
+    "focus": "transactions",
+    "shared": "transactions",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Reveal the table example and the manual checklist together."
+  },
+  {
+    "slide": 22,
+    "role": "reflection",
+    "title": "Tunjukkan proses, bukan hanya hasil",
+    "transition": "typography",
+    "duration": 780,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Release toward a small everyday habit.",
+    "focus": "workshop",
+    "shared": "workshop",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Heading receives emphasis; demonstration checklist follows."
+  },
+  {
+    "slide": 23,
+    "role": "practice",
+    "title": "Pilih satu kebiasaan kecil",
+    "transition": "depth-zoom",
+    "duration": 820,
+    "entrance": [
+      "visual",
+      "title",
+      "body"
+    ],
+    "exit": "Open the practical prompt collection.",
+    "focus": "hobby",
+    "shared": "hobby",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Move into the gardening example; actions settle one at a time."
+  },
+  {
+    "slide": 24,
+    "role": "library",
+    "pointer": false,
+    "title": "Kumpulan prompt untuk di rumah",
+    "transition": "split-reveal",
+    "duration": 800,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Return from choices to one resolved next action.",
+    "focus": "prompt-library",
+    "shared": "prompt-library",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 0
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "Controls and prompt preview enter separately from the screenshot."
+  },
+  {
+    "slide": 25,
+    "role": "closing",
+    "title": "Satu hal untuk dicoba hari ini",
+    "transition": "reverse-zoom",
+    "duration": 1000,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "Reduce visual energy for the references.",
+    "focus": "hobby",
+    "shared": "hobby",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 2.2
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "A gentle pullback resolves the story into one family habit."
+  },
+  {
+    "slide": 26,
+    "role": "reference",
+    "pointer": false,
+    "title": "Sumber pelatihan",
+    "transition": "blur-focus",
+    "duration": 700,
+    "entrance": [
+      "title",
+      "body",
+      "visual"
+    ],
+    "exit": "No further transition; end with a stable, readable source page.",
+    "focus": "preparation",
+    "shared": "preparation",
+    "frameRadius": 12,
+    "camera": {
+      "travel": 0.045,
+      "tilt": 0
+    },
+    "parallax": {
+      "background": 0.16,
+      "ambient": 0.32,
+      "frame": 0.65,
+      "foreground": 1,
+      "floating": 0.22
+    },
+    "rationale": "References land plainly; only the image refocuses."
+  }
+]);
+
+;
+/* One owner for scene animations, shared-image continuity and damped pointer depth. */
+(() => {
+  'use strict';
+  const ENTER = 'cubic-bezier(.18,.78,.22,1)';
+  const LEAVE = 'cubic-bezier(.55,0,.8,.35)';
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  class CinematicMotion {
+    constructor(shell, slides, { reducedMotion, finePointer }) {
+      this.shell = shell;
+      this.slides = slides;
+      this.reducedMotion = reducedMotion;
+      this.finePointer = finePointer;
+      this.animations = new Set();
+      this.transient = new Set();
+      this.hidden = new Map();
+      this.counterFrames = new Map();
+      this.generation = 0;
+      this.active = null;
+      this.instant = false;
+      this.pointerEnabled = true;
+      this.frame = 0;
+      this.lastNavigation = -Infinity;
+      this.quality = (!finePointer.matches || (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) < 4) ? 'lite' : 'full';
+      this.samples = [];
+      this.target = { x: 0, y: 0, scroll: 0 };
+      this.planes = [160, 250, 100].map(tau => ({ x: 0, y: 0, vx: 0, vy: 0, tau }));
+      this.world = document.createElement('div');
+      this.world.className = 'motion-world';
+      this.world.setAttribute('aria-hidden', 'true');
+      this.world.innerHTML = '<div class="motion-backdrop"></div><div class="motion-ambient"></div>';
+      shell.prepend(this.world);
+      this.overlay = document.createElement('div');
+      this.overlay.className = 'motion-overlay';
+      this.overlay.setAttribute('aria-hidden', 'true');
+      this.overlay.inert = true;
+      shell.append(this.overlay);
+      shell.dataset.motionState = 'idle';
+      shell.dataset.motionQuality = this.quality;
+      slides.forEach((slide, i) => {
+        const profile = this.profile(i);
+        slide.dataset.sceneRole = profile.role;
+        slide.style.setProperty('--frame-radius', `${profile.frameRadius}px`);
+        slide.querySelectorAll('h1,h2').forEach(heading => this.words(heading));
+        const image = slide.querySelector('.slide-visual img');
+        if (image) {
+          const plane = document.createElement('span');
+          plane.className = 'visual-depth';
+          image.before(plane);
+          plane.append(image);
+        }
+      });
+    }
+    profile(index) {
+      return window.ICLF_MOTION_STORYBOARD?.[index] || { role: 'explanation', transition: 'parallax-slide', duration: 750, entrance: ['title', 'body', 'visual'], frameRadius: 12, camera: { tilt: 1.5 }, parallax: { background: .16, ambient: .32, frame: .65, foreground: 1, floating: .22 } };
+    }
+    words(heading) {
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        const fragment = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(word => {
+          if (!word) return;
+          if (/^\s+$/.test(word)) fragment.append(document.createTextNode(word));
+          else { const span = document.createElement('span'); span.className = 'motion-word'; span.textContent = word; fragment.append(span); }
+        });
+        node.replaceWith(fragment);
+      });
+    }
+    animate(element, frames, timing = {}) {
+      if (!element?.animate) return null;
+      const animation = element.animate(frames, { duration: 650, easing: ENTER, fill: 'both', ...timing });
+      this.animations.add(animation);
+      // Attach the rejection handler immediately: rapid navigation legitimately cancels timelines.
+      animation.finished.catch(() => {});
+      return animation;
+    }
+    finish() {
+      this.generation++;
+      for (const animation of this.animations) { try { animation.finish(); } catch {} animation.cancel(); }
+      this.animations.clear();
+      for (const [element, value] of this.hidden) element.style.visibility = value;
+      this.hidden.clear();
+      for (const node of this.transient) node.remove();
+      this.transient.clear();
+      this.overlay.replaceChildren();
+      this.shell.dataset.motionState = 'idle';
+      this.shell.classList.remove('motion-running');
+      this.finishCounters();
+    }
+    capture(slide) {
+      this.finish();
+      this.resetParallax();
+      if (!slide) return null;
+      const copy = slide.cloneNode(true);
+      copy.classList.remove('slide', 'active', 'entering');
+      copy.classList.add('scene-snapshot');
+      copy.removeAttribute('id');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.inert = true;
+      copy.hidden = false;
+      copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      copy.querySelectorAll('[aria-labelledby],[aria-describedby],[aria-controls],[for]').forEach(node => {
+        ['aria-labelledby', 'aria-describedby', 'aria-controls', 'for'].forEach(name => node.removeAttribute(name));
+      });
+      copy.style.padding = getComputedStyle(slide).padding;
+      const sourceInputs = [...slide.querySelectorAll('input,textarea,select')];
+      copy.querySelectorAll('input,textarea,select').forEach((input, index) => { input.value = sourceInputs[index].value; if ('checked' in input) input.checked = sourceInputs[index].checked; });
+      const dark = this.shell.classList.contains('is-cover');
+      copy.classList.toggle('snapshot-dark', dark);
+      const image = slide.querySelector('.slide-visual img');
+      return { node: copy, image: image?.cloneNode(), rect: image?.getBoundingClientRect(), radius: image ? getComputedStyle(image).borderRadius : '12px', fit: image ? getComputedStyle(image).objectFit : 'contain', position: image ? getComputedStyle(image).objectPosition : '50% 50%', scrollTop: slide.querySelector('.slide-content')?.scrollTop || 0, words: [...slide.querySelectorAll('h1 .motion-word,h2 .motion-word')].map(word => ({ text: word.textContent, rect: word.getBoundingClientRect(), size: getComputedStyle(word).fontSize, color: getComputedStyle(word).color, font: getComputedStyle(word).fontFamily, weight: getComputedStyle(word).fontWeight, spacing: getComputedStyle(word).letterSpacing, lineHeight: getComputedStyle(word).lineHeight })), background: dark ? '#072376' : '#ffffff' };
+    }
+    hide(element) {
+      if (!element || this.hidden.has(element)) return;
+      this.hidden.set(element, element.style.visibility);
+      element.style.visibility = 'hidden';
+    }
+    sharedImage(snapshot, slide, duration, morph = false, match = false) {
+      const image = slide.querySelector('.slide-visual img');
+      if (!snapshot?.image || !snapshot.rect || !image) return false;
+      if (!match && snapshot.image.getAttribute('src') !== image.getAttribute('src')) return false;
+      const source = snapshot.rect;
+      const target = image.getBoundingClientRect();
+      if (!source.width || !target.width) return false;
+      const shell = this.shell.getBoundingClientRect();
+      const carrier = document.createElement('div');
+      carrier.className = 'motion-shared';
+      Object.assign(carrier.style, { left: `${source.left - shell.left}px`, top: `${source.top - shell.top}px`, width: `${source.width}px`, height: `${source.height}px`, borderRadius: snapshot.radius });
+      const original = snapshot.image;
+      original.removeAttribute('width'); original.removeAttribute('height');
+      Object.assign(original.style, { objectFit: snapshot.fit, objectPosition: snapshot.position });
+      carrier.append(original);
+      const different = original.getAttribute('src') !== image.getAttribute('src');
+      if (different) {
+        const incoming = image.cloneNode();
+        incoming.removeAttribute('width'); incoming.removeAttribute('height');
+        carrier.append(incoming);
+        this.animate(incoming, [{ opacity: 0 }, { opacity: 1 }], { duration: duration * .65, delay: duration * .15 });
+        this.animate(original, [{ opacity: 1 }, { opacity: 0 }], { duration: duration * .65, delay: duration * .15 });
+      }
+      this.overlay.append(carrier);
+      this.transient.add(carrier);
+      this.hide(snapshot.node.querySelector('.slide-visual'));
+      this.hide(slide.querySelector('.slide-visual'));
+      const sx = target.width / source.width;
+      const sy = target.height / source.height;
+      const radius = getComputedStyle(image).borderRadius;
+      const translate = `translate3d(${target.left - source.left}px,${target.top - source.top}px,0)`;
+      // When aspect ratios differ, resize this isolated overlay box so images crop/reflow
+      // rather than stretching a screenshot into the following illustration.
+      const resize = Math.abs(sx / sy - 1) > .03;
+      this.animate(carrier, [
+        { transform: 'translate3d(0,0,0) scale(1)', width: `${source.width}px`, height: `${source.height}px`, borderRadius: snapshot.radius, opacity: 1 },
+        { transform: resize ? translate : `${translate} scale(${sx},${sy})`, width: `${resize ? target.width : source.width}px`, height: `${resize ? target.height : source.height}px`, borderRadius: morph ? radius : snapshot.radius, opacity: 1 },
+      ], { duration });
+      this.animate(original, [{ objectPosition: snapshot.position }, { objectPosition: getComputedStyle(image).objectPosition }], { duration });
+      return true;
+    }
+    sharedKeyword(snapshot, slide, duration, config) {
+      if (!snapshot || !config.sharedWord) return;
+      const word = snapshot.words?.find(item => item.text.toLowerCase() === config.sharedWord.toLowerCase());
+      const destination = [...slide.querySelectorAll('h1 .motion-word,h2 .motion-word')].find(item => item.textContent.toLowerCase() === config.sharedWord.toLowerCase());
+      if (!word || !destination) return;
+      const old = [...snapshot.node.querySelectorAll('h1 .motion-word,h2 .motion-word')].find(item => item.textContent === word.text);
+      const bounds = this.shell.getBoundingClientRect();
+      const rect = destination.getBoundingClientRect();
+      const style = getComputedStyle(destination);
+      const carrier = document.createElement('span');
+      carrier.className = 'motion-keyword';
+      carrier.textContent = word.text;
+      Object.assign(carrier.style, { left: `${word.rect.left - bounds.left}px`, top: `${word.rect.top - bounds.top}px`, fontFamily: word.font, fontWeight: word.weight, fontSize: word.size, color: word.color, letterSpacing: word.spacing, lineHeight: word.lineHeight });
+      this.overlay.append(carrier);
+      this.transient.add(carrier);
+      this.hide(old); this.hide(destination);
+      this.animate(carrier, [
+        { transform: 'translate3d(0,0,0) rotate(0deg)', fontSize: word.size, color: word.color, opacity: 1 },
+        { transform: `translate3d(${rect.left - word.rect.left}px,${rect.top - word.rect.top}px,0) rotate(${config.sharedRotation || 0}deg)`, fontSize: style.fontSize, lineHeight: style.lineHeight, fontWeight: style.fontWeight, letterSpacing: style.letterSpacing, color: style.color, opacity: 1 },
+      ], { duration });
+    }
+    recipe(type, direction, travel) {
+      if (direction < 0 && type === 'depth-zoom') return this.recipe('reverse-zoom', 1, travel);
+      if (direction < 0 && type === 'reverse-zoom') return this.recipe('depth-zoom', 1, travel);
+      const x = direction * travel;
+      const neutral = { transform: 'translate3d(0,0,0) scale(1) rotateY(0deg)', opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' };
+      switch (type) {
+        case 'depth-zoom': return { entry: [{ transform: 'scale(1.13)', opacity: 0 }, neutral], exit: [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.9)', opacity: 0 }] };
+        case 'reverse-zoom': return { entry: [{ transform: 'scale(.89)', opacity: 0 }, neutral], exit: [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.12)', opacity: 0 }] };
+        case 'parallax-slide': return { entry: [{ transform: `translate3d(${x}px,0,0)`, opacity: 0 }, neutral], exit: [{ transform: 'translate3d(0,0,0)', opacity: 1 }, { transform: `translate3d(${-x * 1.3}px,0,0)`, opacity: 0 }] };
+        case 'mask-reveal': return { entry: [{ clipPath: direction > 0 ? 'inset(0% 100% 0% 0%)' : 'inset(0% 0% 0% 100%)', transform: `translateX(${x * .18}px)`, opacity: 1 }, neutral], exit: [{ opacity: 1 }, { opacity: 0 }] };
+        case 'cinematic-wipe': return { entry: [{ clipPath: direction > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', transform: `translateX(${x * .6}px)`, opacity: 1 }, neutral], exit: [{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${-x * .3}px)`, opacity: .1 }] };
+        case 'perspective-shift': return { entry: [{ transform: `translate3d(${x * .6}px,0,-45px) rotateY(${-direction * 8}deg)`, opacity: 0 }, neutral], exit: [{ transform: 'translate3d(0,0,0) rotateY(0deg)', opacity: 1 }, { transform: `translate3d(${-x * .6}px,0,-50px) rotateY(${direction * 7}deg)`, opacity: 0 }] };
+        case 'typography': return { entry: [{ opacity: .05 }, { opacity: 1 }], exit: [{ opacity: 1 }, { opacity: 0 }] };
+        case 'split-reveal': return { entry: [{ opacity: 1 }, { opacity: 1 }], exit: [{ opacity: 1 }, { opacity: 0 }] };
+        case 'blur-focus': return { entry: [{ transform: 'scale(1.018)', opacity: 0 }, neutral], exit: [{ opacity: 1 }, { opacity: 0 }] };
+        default: return { entry: [{ opacity: 0 }, { opacity: 1 }], exit: [{ opacity: 1 }, { opacity: 0 }] };
+      }
+    }
+    transition(snapshot, slide, fromIndex, toIndex) {
+      const now = performance.now();
+      const rapid = now - this.lastNavigation < 130;
+      this.lastNavigation = now;
+      this.active = slide;
+      const forward = toIndex >= fromIndex;
+      const direction = forward ? 1 : -1;
+      const config = this.profile(toIndex);
+      const boundary = this.profile(forward ? toIndex : fromIndex);
+      const jump = fromIndex >= 0 && Math.abs(toIndex - fromIndex) > 1;
+      const type = jump ? 'mask-reveal' : boundary.transition;
+      const duration = jump ? 480 : Math.round(boundary.duration * (this.quality === 'lite' ? .72 : 1));
+      this.shell.dataset.motionTransition = type;
+      this.shell.dataset.motionDirection = forward ? 'forward' : 'backward';
+      this.preload(toIndex);
+      if (this.instant || this.reducedMotion.matches || rapid || !slide.animate || document.hidden) {
+        this.finish();
+        return;
+      }
+      const token = ++this.generation;
+      this.shell.dataset.motionState = 'running';
+      this.shell.classList.add('motion-running');
+      // Freeze the old ground independently of the new scene's brand color.
+      if (snapshot) {
+        const ground = document.createElement('div');
+        ground.className = 'motion-old-ground';
+        ground.style.background = snapshot.background;
+        this.world.append(ground);
+        this.transient.add(ground);
+        this.animate(ground, [{ opacity: 1 }, { opacity: 0 }], { duration: duration * .7 });
+        slide.parentElement.append(snapshot.node);
+        snapshot.node.querySelector('.slide-content').scrollTop = snapshot.scrollTop;
+        this.transient.add(snapshot.node);
+      }
+      const travel = this.shell.clientWidth * (config.camera.travel || .045);
+      const frames = this.recipe(this.quality === 'lite' && type === 'perspective-shift' ? 'parallax-slide' : type, direction, travel);
+      if (snapshot) {
+        this.animate(snapshot.node, frames.exit, { duration: duration * .7, easing: LEAVE });
+        this.animate(snapshot.node.querySelector('.slide-copy'), [{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(240, duration * .28), easing: LEAVE });
+        this.animate(snapshot.node.querySelector('.slide-visual'), [{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(280, duration * .32), easing: LEAVE });
+      }
+      this.animate(slide, frames.entry, { duration });
+      const shared = ['shared-element', 'morph', 'match-cut'].includes(type) && this.sharedImage(snapshot, slide, duration, type === 'morph', type === 'match-cut');
+      const visual = slide.querySelector('.slide-visual');
+      const copy = slide.querySelector('.slide-copy');
+      if (type === 'split-reveal') {
+        this.animate(copy, [{ transform: `translateY(${direction * 32}px)`, clipPath: 'inset(0% 0% 100% 0%)' }, { transform: 'translateY(0)', clipPath: 'inset(0% 0% 0% 0%)' }], { duration: duration * .9 });
+        this.animate(visual, [{ transform: `translateY(${-direction * 42}px)`, clipPath: 'inset(100% 0% 0% 0%)' }, { transform: 'translateY(0)', clipPath: 'inset(0% 0% 0% 0%)' }], { duration, delay: 70 });
+        if (snapshot) {
+          this.animate(snapshot.node.querySelector('.slide-copy'), [{ transform: 'translateY(0)' }, { transform: `translateY(${-direction * 26}px)` }], { duration: duration * .6, easing: LEAVE });
+          this.animate(snapshot.node.querySelector('.slide-visual'), [{ transform: 'translateY(0)' }, { transform: `translateY(${direction * 34}px)` }], { duration: duration * .6, easing: LEAVE });
+        }
+      }
+      this.sharedKeyword(snapshot, slide, duration, { ...config, sharedWord: boundary.sharedWord || config.sharedWord });
+      this.choreograph(slide, config, type, duration, direction, shared);
+      const jobs = [...this.animations].map(animation => animation.finished.catch(() => {}));
+      Promise.all(jobs).then(() => { if (token === this.generation) this.finish(); });
+    }
+    choreograph(slide, config, type, duration, direction, shared) {
+      const copy = slide.querySelector('.slide-copy');
+      const title = copy?.querySelector('h1,h2');
+      const visual = slide.querySelector('.slide-visual');
+      const visualFirst = config.entrance[0] === 'visual';
+      const start = this.transient.size ? (visualFirst ? 210 : 155) : (visualFirst ? 100 : 20);
+      this.animate(copy?.querySelector('.kicker'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 400, delay: start });
+      if (type === 'typography' || config.role === 'opening' || config.role === 'section') {
+        title?.querySelectorAll('.motion-word').forEach((word, i, words) => {
+          this.animate(word, [{ transform: 'translateY(22px) rotateX(-16deg)', opacity: 0 }, { transform: 'translateY(0) rotateX(0)', opacity: 1 }], { duration: 560, delay: start + 35 + Math.min(i * 45, 180) });
+        });
+      } else this.animate(title, [{ transform: `translateY(${direction * 14}px)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 520, delay: start + 30 });
+      const rule = copy?.querySelector('.rule');
+      this.animate(rule, [{ transform: 'scaleX(.2)', opacity: .3 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: 450, delay: start + 90 });
+      const items = copy ? [...copy.children].filter(node => !node.matches('.kicker,h1,h2,.rule')) : [];
+      let offset = start + 130;
+      items.forEach(item => {
+        const rows = item.matches('ul,ol') ? [...item.children] : [item];
+        rows.forEach(row => {
+          this.animate(row, [{ opacity: 0, transform: `translateY(${direction * 10}px)` }, { opacity: 1, transform: 'translateY(0)' }], { duration: 420, delay: Math.min(offset, 340) });
+          offset += 55;
+        });
+      });
+      if (!shared && type !== 'split-reveal') {
+        const from = { opacity: 0, transform: `translate3d(${direction * (type === 'parallax-slide' ? 85 : 22)}px,0,0) scale(1.035)` };
+        const to = { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' };
+        if (type === 'blur-focus' && this.quality === 'full') { from.filter = 'blur(6px)'; to.filter = 'blur(0px)'; }
+        this.animate(visual, [from, to], { duration: Math.min(duration, 850), delay: visualFirst ? 0 : 95 });
+      }
+    }
+    preload(index) {
+      [index, index + 1, index - 1].forEach(i => {
+        const image = this.slides[i]?.querySelector('.slide-visual img');
+        if (image?.decode) image.decode().catch(() => {});
+      });
+    }
+    setInstant(value) { this.instant = value; if (value) this.finish(); }
+    setPointerEnabled(value) { this.pointerEnabled = value; if (!value) this.resetParallax(); }
+    canParallax() {
+      return this.pointerEnabled && this.profile(this.slides.indexOf(this.active)).pointer !== false && !this.reducedMotion.matches && this.finePointer.matches && this.shell.dataset.motionState !== 'running' && !document.querySelector('dialog[open]') && !document.hidden;
+    }
+    pointer(event) {
+      if (!this.canParallax() || event.pointerType === 'touch') return;
+      const bounds = this.shell.getBoundingClientRect();
+      this.target.x = clamp((event.clientX - bounds.left) / bounds.width * 2 - 1, -1, 1);
+      this.target.y = clamp((event.clientY - bounds.top) / bounds.height * 2 - 1, -1, 1);
+      this.shell.style.setProperty('--px', `${this.target.x * 9}px`);
+      this.shell.style.setProperty('--py', `${this.target.y * 7}px`);
+      this.wake();
+    }
+    scroll(region) {
+      if (!this.canParallax() || !region.hasAttribute('data-overflow')) return;
+      this.target.scroll = clamp(region.scrollTop / Math.max(1, region.scrollHeight - region.clientHeight), 0, 1) * .45;
+      this.wake();
+    }
+    releasePointer() { this.target.x = 0; this.target.y = 0; this.target.scroll = 0; this.wake(); }
+    wake() {
+      if (this.frame || !this.canParallax()) return;
+      this.shell.classList.add('parallax-running');
+      this.previousTime = performance.now();
+      this.frame = requestAnimationFrame(time => this.tick(time));
+    }
+    tick(time) {
+      this.frame = 0;
+      if (!this.canParallax()) { this.resetParallax(); return; }
+      const elapsed = time - this.previousTime;
+      const dt = clamp(elapsed / 1000, .001, .033);
+      this.previousTime = time;
+      this.samples.push(elapsed);
+      if (this.samples.length > 45) this.samples.shift();
+      if (this.samples.length === 45 && this.samples.reduce((a, b) => a + b, 0) / 45 > 27) {
+        this.quality = 'lite';
+        this.shell.dataset.motionQuality = 'lite';
+      }
+      let unsettled = false;
+      this.planes.forEach((plane, i) => {
+        const stiffness = [150, 85, 220][i];
+        const damping = [24, 19, 29][i];
+        plane.vx += (this.target.x - plane.x) * stiffness * dt;
+        plane.vy += (this.target.y + this.target.scroll - plane.y) * stiffness * dt;
+        plane.vx *= Math.exp(-damping * dt);
+        plane.vy *= Math.exp(-damping * dt);
+        plane.x += plane.vx * dt;
+        plane.y += plane.vy * dt;
+        if (Math.abs(this.target.x - plane.x) + Math.abs(this.target.y + this.target.scroll - plane.y) + Math.abs(plane.vx) + Math.abs(plane.vy) > .004) unsettled = true;
+      });
+      this.paintDepth();
+      if (unsettled) this.frame = requestAnimationFrame(next => this.tick(next));
+      else this.shell.classList.remove('parallax-running');
+    }
+    paintDepth() {
+      const depth = this.profile(this.slides.indexOf(this.active)).parallax;
+      const [frame, ambient, foreground] = this.planes;
+      const factor = this.quality === 'lite' ? .55 : 1;
+      const tilt = this.quality === 'full' ? this.profile(this.slides.indexOf(this.active)).camera.tilt : 0;
+      const set = (name, value) => this.shell.style.setProperty(name, value);
+      set('--depth-bg-x', `${ambient.x * depth.background * 9 * factor}px`);
+      set('--depth-bg-y', `${ambient.y * depth.background * 7 * factor}px`);
+      set('--depth-ambient-x', `${ambient.x * depth.ambient * 12 * factor}px`);
+      set('--depth-ambient-y', `${ambient.y * depth.ambient * 9 * factor}px`);
+      set('--depth-frame-x', `${frame.x * depth.frame * 7 * factor}px`);
+      set('--depth-frame-y', `${frame.y * depth.frame * 5 * factor}px`);
+      set('--depth-front-x', `${foreground.x * depth.foreground * 7 * factor}px`);
+      set('--depth-front-y', `${foreground.y * depth.foreground * 5 * factor}px`);
+      set('--depth-floating-x', `${ambient.x * depth.floating * 5 * factor}px`);
+      set('--depth-floating-y', `${ambient.y * depth.floating * 5 * factor}px`);
+      set('--depth-rotate-x', `${-frame.y * tilt}deg`);
+      set('--depth-rotate-y', `${frame.x * tilt}deg`);
+    }
+    resetParallax() {
+      this.shell.classList.remove('parallax-running');
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      this.target = { x: 0, y: 0, scroll: 0 };
+      this.planes.forEach(plane => { plane.x = plane.y = plane.vx = plane.vy = 0; });
+      for (const name of [...this.shell.style]) if (name.startsWith('--depth-') || name === '--px' || name === '--py') this.shell.style.removeProperty(name);
+      this.shell.style.setProperty('--px', '0px');
+      this.shell.style.setProperty('--py', '0px');
+    }
+    animateCounter(element) {
+      if (!element) return;
+      this.finishCounters();
+      const text = element.textContent;
+      const number = Number(text.replace(/[^0-9]/g, ''));
+      if (!Number.isFinite(number) || !number || this.instant || this.reducedMotion.matches) return;
+      element.setAttribute('aria-label', text);
+      const start = performance.now();
+      const record = { frame: 0, text };
+      this.counterFrames.set(element, record);
+      const step = now => {
+        const progress = clamp((now - start) / 600, 0, 1);
+        element.textContent = Math.round(number * (1 - (1 - progress) ** 3)).toLocaleString('id-ID');
+        if (progress < 1) record.frame = requestAnimationFrame(step);
+        else { element.textContent = text; this.counterFrames.delete(element); }
+      };
+      record.frame = requestAnimationFrame(step);
+    }
+    finishCounters() {
+      for (const [element, record] of this.counterFrames) { cancelAnimationFrame(record.frame); element.textContent = record.text; }
+      this.counterFrames.clear();
+    }
+    destroy() { this.finish(); this.resetParallax(); this.world.remove(); this.overlay.remove(); }
+  }
+  window.ICLFCinematicMotion = CinematicMotion;
+})();
+
+;
 (() => {
   'use strict';
   const slides = [...document.querySelectorAll('.slide')];
@@ -467,18 +1666,15 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
   const listen = (target, event, fn) => target.addEventListener(event, fn, { signal: listeners.signal });
   let current = -1;
   let stopExerciseAudio = () => {};
-  let frame = 0;
+
   let parallax = true;
   let fullscreenPending = false;
   let lastFullscreenTrigger = null;
   const interactiveSelector = 'input,textarea,select,button,a,summary,audio,video,[contenteditable]:not([contenteditable="false"]),[role="slider"],[role="textbox"],[role="combobox"]';
+  const cinema = new window.ICLFCinematicMotion(shell, slides, { reducedMotion, finePointer });
+  const transitionMode = document.querySelector('#transition-mode');
 
-  function resetParallax() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    shell.style.setProperty('--px', '0px');
-    shell.style.setProperty('--py', '0px');
-  }
+  function resetParallax() { cinema.resetParallax(); }
   function motionEnabled() {
     return parallax && !reducedMotion.matches && finePointer.matches && !document.querySelector('dialog[open]');
   }
@@ -488,6 +1684,7 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
     motion.setAttribute('aria-pressed', String(enabled));
     motion.disabled = reducedMotion.matches || !finePointer.matches;
     motion.title = reducedMotion.matches ? 'Mengikuti preferensi kurangi gerakan' : !finePointer.matches ? 'Parallax tersedia dengan mouse atau trackpad' : 'Aktifkan atau matikan gerakan ilustrasi';
+    cinema.setPointerEnabled(enabled);
     resetParallax();
   }
   function hashIndex() {
@@ -514,7 +1711,9 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
     const target = Math.max(0, Math.min(slides.length - 1, index));
     const changed = target !== current;
     if (changed) {
+      const fromIndex = current;
       const outgoing = slides[current];
+      const snapshot = cinema.capture(outgoing);
       // Stop slide-owned media, without resetting the participant's exercise answers.
       outgoing?.querySelectorAll('audio,video').forEach(media => media.pause());
       stopExerciseAudio();
@@ -529,7 +1728,7 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
       shell.classList.toggle('is-cover', slides[current].matches('.cover, .feature'));
       const region = slides[current].querySelector('.slide-content');
       if (region) region.scrollTop = 0;
-      if (!reducedMotion.matches) slides[current].classList.add('entering');
+      cinema.transition(snapshot, slides[current], fromIndex, current);
     }
     const hash = `#${current + 1}`;
     if (location.hash !== hash) {
@@ -564,6 +1763,7 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
   function openOverview() {
     if (document.querySelector('dialog[open]')) return;
     resetParallax();
+    cinema.finish();
     navigator.showModal();
     document.querySelector(`[data-slide-index="${current}"]`)?.focus();
   }
@@ -603,6 +1803,7 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
   listen(document, 'fullscreenchange', () => {
     syncFullscreen();
     resetParallax();
+    cinema.finish();
     if (!document.fullscreenElement) lastFullscreenTrigger?.focus({ preventScroll: true });
   });
   listen(document, 'keydown', event => {
@@ -629,28 +1830,28 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
   listen(motion, 'click', () => { parallax = !parallax; updateMotion(); });
   listen(reducedMotion, 'change', updateMotion);
   listen(finePointer, 'change', updateMotion);
-  listen(shell, 'pointermove', event => {
-    if (!motionEnabled() || event.pointerType === 'touch') return;
-    const bounds = shell.getBoundingClientRect();
-    const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
-    const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      if (!motionEnabled()) return;
-      shell.style.setProperty('--px', `${x * 5}px`);
-      shell.style.setProperty('--py', `${y * 3}px`);
-    });
-  });
-  listen(shell, 'pointerleave', resetParallax);
-  listen(document, 'visibilitychange', () => { if (document.hidden) resetParallax(); });
+  listen(shell, 'pointermove', event => cinema.pointer(event));
+  listen(shell, 'pointerleave', () => cinema.releasePointer());
+  slides.forEach(slide => listen(slide.querySelector('.slide-content'), 'scroll', event => cinema.scroll(event.currentTarget)));
+  listen(document, 'visibilitychange', () => { if (document.hidden) { cinema.finish(); resetParallax(); } });
+  listen(window, 'resize', () => { cinema.finish(); resetParallax(); });
+  listen(window, 'beforeprint', () => { cinema.finish(); resetParallax(); });
+  function updateTransitionMode() {
+    transitionMode.disabled = reducedMotion.matches;
+    transitionMode.textContent = reducedMotion.matches ? 'Transisi: sederhana' : cinema.instant ? 'Transisi: instan' : 'Transisi: sinematik';
+    transitionMode.setAttribute('aria-pressed', String(cinema.instant));
+    if (reducedMotion.matches) cinema.finish();
+  }
+  listen(transitionMode, 'click', () => { cinema.setInstant(!cinema.instant); updateTransitionMode(); });
+  listen(reducedMotion, 'change', updateTransitionMode);
+  updateTransitionMode();
   const resizeObserver = new ResizeObserver(updateScrollableContent);
   resizeObserver.observe(shell);
   slides.forEach(slide => resizeObserver.observe(slide.querySelector('.slide-content')));
   listen(window, 'pagehide', event => {
     resetParallax();
     stopExerciseAudio();
-    if (!event.persisted) { resizeObserver.disconnect(); listeners.abort(); }
+    if (!event.persisted) { cinema.destroy(); resizeObserver.disconnect(); listeners.abort(); }
   });
   document.querySelectorAll('img').forEach(image => {
     const imageError = () => { status.textContent = 'Salah satu gambar tidak dapat dimuat. Pastikan semua file aset disertakan.'; };
@@ -687,7 +1888,7 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
     fullPrompt.dataset.promptIndex = index;
     document.querySelector('#prompt-title').textContent = item.title;
     resetParallax();
-    if (!promptDialog.open) promptDialog.showModal();
+    if (!promptDialog.open) { cinema.finish(); promptDialog.showModal(); }
     fullPrompt.focus();
     return fullPrompt;
   }
@@ -734,6 +1935,7 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
       visualDetail.replaceChildren(image, caption);
       visualTrigger = button;
       resetParallax();
+      cinema.finish();
       visualDialog.showModal();
     });
   });
@@ -745,6 +1947,8 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
     table.hidden = !table.hidden;
     transactionButton.setAttribute('aria-expanded', String(!table.hidden));
     transactionButton.textContent = table.hidden ? 'Tampilkan tabel simulasi' : 'Sembunyikan tabel simulasi';
+    if (!table.hidden) cinema.animateCounter(document.querySelector('#transaction-total'));
+    else cinema.finishCounters();
     updateScrollableContent();
   });
   const quiz = document.querySelector('#quiz');
@@ -867,6 +2071,8 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
     status.textContent = 'Salah satu gambar tidak dapat dimuat. Pastikan semua file aset disertakan.';
   }
 })();
+
+;
 
 </script>
 </body>
