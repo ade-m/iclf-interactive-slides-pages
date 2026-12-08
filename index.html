@@ -494,6 +494,20 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
 .news-case-slide .news-summary { font-size: clamp(16px,1.65cqw,23px); }
 .news-case-slide .news-takeaway { font-size: clamp(15px,1.4cqw,20px); margin-top: 12px; }
 
+/* Compact presentation bar; secondary tools use native light-dismiss popover. */
+:root { --controls-height: 64px; }
+.presentation-controls nav { flex-direction: row; justify-content: space-between; gap: 12px; }
+#presentation-menu { display: inline-flex; align-items: center; gap: 8px; }
+#presentation-tools { position: fixed; inset: auto 20px 76px auto; margin: 0; width: min(280px,calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 100px); overflow-y: auto; padding: 10px; border: 1px solid #dae1ee; border-radius: 14px; background: #fff; box-shadow: 0 12px 40px #07237620; z-index: 30; }
+#presentation-tools:not(:popover-open) { display: none; }
+#presentation-tools:popover-open { display: grid; gap: 5px; }
+#presentation-tools button { text-align: left; width: 100%; min-height: 44px; border: 0; border-radius: 8px; padding: 10px 14px; background: #fff; color: var(--navy); }
+#presentation-tools button:hover { background: #f0f4ff; }
+#presentation-tools button[aria-pressed="true"] { background: #eaf1ff; }
+#presentation-tools button:focus-visible { outline: 3px solid var(--sky); outline-offset: -3px; }
+@media (max-width:700px) { :root { --controls-height: 64px; } #presentation-tools { right: 12px; } }
+@media print { #presentation-tools { display: none!important; } }
+
 /* Camera, image planes and shared overlays have separate transform ownership. */
 .deck-shell { perspective: 1200px; }
 .brand-row { z-index: 10; }
@@ -662,7 +676,8 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
         <output id="count" aria-live="polite" aria-atomic="true">1 / 28</output>
         <button id="next" type="button" aria-label="Slide berikutnya" title="Berikutnya (→)">→</button>
       </div>
-      <div class="tools-group">
+      <button id="presentation-menu" type="button" popovertarget="presentation-tools" aria-label="Menu presentasi" title="Menu presentasi">☰ <span>Menu</span></button>
+      <div class="tools-group" id="presentation-tools" popover aria-label="Alat presentasi">
         <button id="overview" type="button" aria-haspopup="dialog" title="Daftar slide (O)">Daftar slide</button>
         <button id="print-pdf" type="button" title="Cetak semua slide dan panduan; pilih Save as PDF">Cetak PDF</button>
         <button id="gemini-guide" type="button" aria-haspopup="dialog">Panduan Gemini</button>
