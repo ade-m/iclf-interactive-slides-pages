@@ -523,6 +523,8 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
 .compact-qr .qr-instruction { font-size: 13px; line-height: 1.4; margin: 0; color: #52617a; }
 .compact-qr .qr-link { font-size: 12px; padding: 6px 0 0; }
 @media print { .compact-qr .qr-open { width: 30mm; flex-basis: 30mm; } }
+/* Align session access with the opening text column. */
+.slide-copy .compact-qr { margin-left: 0; margin-right: auto; justify-self: start; align-self: flex-start; }
 
 /* Camera, image planes and shared overlays have separate transform ownership. */
 .deck-shell { perspective: 1200px; }
