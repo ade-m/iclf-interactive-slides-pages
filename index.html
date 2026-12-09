@@ -7331,14 +7331,28 @@ three/build/three.module.js:
   const frame = video.parentElement;
   const abort = new AbortController();
   const on = (target, name, fn) => target.addEventListener(name, fn, { signal: abort.signal });
-  on(start, 'click', async () => {
+  let generation = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  async function play(automatic = false) {
+    if (slide.classList.contains('live-video-unavailable')) return;
+    const attempt = ++generation;
+    if (automatic) video.muted = true;
     video.hidden = false;
     start.hidden = true;
+    status.hidden = false;
     status.textContent = 'Memuat video resmi Google…';
     if (!video.src) video.src = video.dataset.src;
-    try { await video.play(); }
-    catch { if (!video.error) status.textContent = 'Tekan tombol putar pada video untuk melanjutkan.'; }
-  });
+    try {
+      await video.play();
+      if (attempt !== generation || slide.hidden || document.hidden) video.pause();
+    } catch {
+      if (!video.error && attempt === generation) {
+        start.hidden = false;
+        status.textContent = 'Tekan Putar demo resmi jika pemutaran otomatis diblokir.';
+      }
+    }
+  }
+  on(start, 'click', () => play());
   on(video, 'playing', () => { status.hidden = true; });
   on(video, 'error', () => {
     video.pause();
@@ -7348,13 +7362,25 @@ three/build/three.module.js:
     status.textContent = 'Video belum dapat dimuat. Gunakan panduan gambar atau buka sumber Google.';
     frame.after(status);
   });
-  const pause = () => video.pause();
-  const observer = new MutationObserver(() => { if (slide.hidden || !slide.classList.contains('active')) pause(); });
+  const pause = () => { generation++; video.pause(); };
+  let wasActive = false;
+  function sync() {
+    const active = !slide.hidden && slide.classList.contains('active');
+    if (active && !wasActive && !document.hidden && !reduced.matches) play(true);
+    else if (!active && wasActive) pause();
+    wasActive = active;
+  }
+  const observer = new MutationObserver(sync);
   observer.observe(slide, { attributes: true, attributeFilter: ['hidden', 'class'] });
-  on(document, 'visibilitychange', () => { if (document.hidden) pause(); });
+  on(document, 'visibilitychange', () => {
+    if (document.hidden) pause();
+    else if (wasActive && !reduced.matches) play(true);
+  });
+  on(reduced, 'change', () => { if (reduced.matches) { pause(); start.hidden = false; } });
   on(document, 'iclf:tutorial-open', pause);
   on(document, 'iclf:print', pause);
   on(window, 'beforeprint', pause);
+  sync();
   on(window, 'pagehide', () => { pause(); observer.disconnect(); abort.abort(); });
 })();
 
