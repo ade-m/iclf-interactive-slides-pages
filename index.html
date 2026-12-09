@@ -525,6 +525,32 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
 @media print { .compact-qr .qr-open { width: 30mm; flex-basis: 30mm; } }
 /* Align session access with the opening text column. */
 .slide-copy .compact-qr { margin-left: 0; margin-right: auto; justify-self: start; align-self: flex-start; }
+/* Phone reading layout: one scroll surface, text first, fixed compact controls. */
+@media screen and (max-width:700px) {
+  :root { --controls-height: 64px; }
+  main { padding: 0; height: calc(100dvh - 64px); }
+  .deck-shell { width: 100%; height: 100%; aspect-ratio: auto; box-shadow: none; }
+  .brand-row { height: 96px; padding: 12px 20px; }
+  .slides { inset: 96px 0 0; }
+  .slide { padding: 0 20px; }
+  .slide.active { align-items: flex-start; }
+  .slide .slide-content { display: flex; flex-direction: column; gap: 22px; height: 100%; max-height: 100%; overflow-y: auto; overflow-x: hidden; padding: 22px 0 28px; scroll-padding: 20px; }
+  .slide-copy { order: 0; width: 100%; }
+  .slide .slide-visual { order: 1; width: 100%; margin: 0; flex: none; }
+  .slide-visual img { max-height: 210px; object-fit: contain; }
+  .slide h1 { font-size: 38px; line-height: 1.08; }
+  .slide h2,.dense h2 { font-size: 30px; line-height: 1.12; text-wrap: pretty; }
+  .slide .kicker { font-size: 11px; margin-bottom: 12px; }
+  .rule { margin: 16px 0; }
+  .slide .agenda { font-size: 17px; line-height: 1.5; }
+  .compact-qr { margin-top: 20px; gap: 8px; width: max-content; }
+  .compact-qr .qr-open { width: 120px; flex-basis: 120px; }
+  .compact-qr .qr-instruction { font-size: 12px; }
+  .compact-qr .qr-link { min-height: 36px; }
+  .presentation-controls { padding: 0 12px; padding-bottom: env(safe-area-inset-bottom,0px); }
+  #presentation-tools { bottom: 76px; }
+  .slide.news-case-slide .news-cutout { margin-top: 0; }
+}
 
 /* Camera, image planes and shared overlays have separate transform ownership. */
 .deck-shell { perspective: 1200px; }
@@ -561,7 +587,7 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
 .motion-shared > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
 .tools-group { flex-wrap: wrap; justify-content: center; }
 @media (max-width: 700px), (max-height: 480px) {
-  :root { --controls-height: 224px; }
+  :root { --controls-height: 64px; }
   .tools-group { max-width: 360px; }
 }
 @media (prefers-reduced-motion: reduce) {
