@@ -684,12 +684,23 @@ h2 { font-size: clamp(28px, 3.5cqw, 58px); }
 @media print { #open-shopping-practice { display: none; } }
 .thank-you-slide .slide-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  place-items: center;
-  text-align: center;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(18px, 4cqw, 60px);
+  align-items: center;
 }
-.thank-you-slide h2 { font-size: clamp(42px, 7.2cqw, 108px); }
-.thank-you-slide .rule { margin-inline: auto; }
+.thank-you-slide h2 { font-size: clamp(36px, 5.8cqw, 86px); }
+.closing-community { color: var(--navy); font-size: clamp(23px, 3.2cqw, 48px); line-height: 1.1; margin: 12px 0; }
+.closing-link { display: inline-block; background: var(--navy); color: #fff; border-radius: 8px; padding: 10px 15px; font-weight: 700; text-underline-offset: 3px; }
+.closing-link:hover { background: #17398f; }
+.thank-you-slide .closing-speaker { margin-top: 20px; font-size: clamp(15px, 1.45cqw, 21px); }
+.closing-speaker a { color: var(--navy); text-underline-offset: 3px; }
+.closing-qr { text-align: center; margin: 0; justify-self: center; }
+.closing-qr img { display: block; width: min(24cqw, 270px); min-width: 140px; max-width: 100%; height: auto; border: 1px solid #d9e0ee; border-radius: 12px; }
+.closing-qr figcaption { margin-top: 8px; color: var(--muted); font-weight: 700; }
+@media screen and (max-width: 700px) {
+  .thank-you-slide .slide-content { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .closing-qr { justify-self: start; }
+}
 .speaker-intro .slide-content {
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 4cqw;
@@ -877,10 +888,17 @@ p.speaker-focus {
         <section class="slide feature thank-you-slide" id="slide-30" aria-labelledby="title-30" tabindex="-1" hidden>
           <div class="slide-content">
             <div class="slide-copy">
-              <h2 id="title-30">Terima Kasih</h2>
+              <h2 id="title-30">Let’s connect</h2>
               <div class="rule" aria-hidden="true"></div>
-              <p>Ade Maulana · GDG Medan</p>
+              <h3 class="closing-community">Google Developer Groups Medan</h3>
+              <p>Terima kasih sudah belajar bersama. Temukan acara, workshop, dan kesempatan bertemu komunitas teknologi di Medan.</p>
+              <a class="closing-link" href="https://gdgmedan.com/" target="_blank" rel="noopener">Kunjungi gdgmedan.com</a>
+              <p class="closing-speaker"><a href="https://www.instagram.com/ademaulana_/" target="_blank" rel="noopener"><strong>Ade Maulana</strong></a> · Core Team GDG Medan</p>
             </div>
+            <figure class="closing-qr">
+              <img src="assets/gdg-medan-qr.png" alt="Kode QR menuju gdgmedan.com" width="396" height="396">
+              <figcaption>Pindai untuk membuka gdgmedan.com</figcaption>
+            </figure>
           </div>
         </section>
       </div>
@@ -2258,7 +2276,7 @@ window.ICLF_MOTION_STORYBOARD = Object.freeze([
   {
     "slide": 30,
     "role": "closing",
-    "title": "Terima Kasih",
+    "title": "Let’s connect · GDG Medan",
     "pointer": false,
     "transition": "blur-focus",
     "duration": 240,
